@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: job-service
+  datasource:
+    url: jdbc:postgresql://postgres:5432/recruitment_db
+    username: postgres
+    password: nvddb
+    hikari:
+      maximum-pool-size: 3
+      minimum-idle: 1
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        default_schema: job_schema
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: false
+    hostname: job-service
+    instance-id: ${spring.application.name}:${random.uuid}
+    health-check-url: http://job-service:${server.port}/actuator/health
+
+
+server:
+  port: ${SERVER_PORT:8083}
+
+minio:
+  url: http://minio:9000
+  access-key: minioadmin
+  secret-key: minioadmin
+  bucket: job-images
+
+kafka:
+  bootstrap-servers: kafka:9092
+  topic:
+    job-created: jobs.created
+    job-updated: jobs.updated
+    job-closed: jobs.closed
+

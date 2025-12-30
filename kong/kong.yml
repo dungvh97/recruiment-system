@@ -1,0 +1,78 @@
+_format_version: "2.1"
+_transform: true
+
+services:
+  - name: user-service
+    url: http://user-service:8081
+    routes:
+      - name: user-service-route
+        paths:
+          - /api/users
+          - /api/users/\w*
+          - /api/users/register
+        strip_path: false
+        methods: [GET, POST, PUT, DELETE, OPTIONS]
+    plugins:
+      - name: cors
+        config:
+          credentials: true
+          exposed_headers: ["x-auth-token"]
+          headers: ["Content-Type", "Authorization"]
+          methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+          origins: ["*"]
+      - name: request-transformer
+        config:
+          add:
+            headers: ["X-Forwarded-Host:localhost"]
+
+  - name: candidate-service
+    url: http://candidate-service:8082
+    routes:
+      - name: candidate-service-route
+        paths: 
+          - /api/candidates
+          - /api/candidates/\w*
+        strip_path: false
+        methods: [GET, POST, PUT, DELETE, OPTIONS]
+
+  - name: job-service
+    url: http://job-service:8083
+    routes:
+      - name: job-service-route
+        paths:
+          - /api/jobs
+          - /api/jobs/\w*
+        strip_path: false
+        methods: [GET, POST, PUT, DELETE, OPTIONS]
+
+  - name: application-service
+    url: http://application-service:8084
+    routes:
+      - name: application-service-route
+        paths:
+          - /api/applications
+          - /api/applications/\w*
+        strip_path: false
+        methods: [GET, POST, PUT, DELETE, OPTIONS]
+
+  - name: notification-service
+    url: http://notification-service:8085
+    routes:
+      - name: notification-service-route
+        paths:
+          - /api/notifications
+          - /api/notifications/\w*
+        strip_path: false
+        methods: [GET, POST, PUT, DELETE, OPTIONS]
+
+  - name: auth-service
+    url: http://auth-service:9000
+    routes:
+      - name: auth-service-route
+        paths:
+          - /oauth2
+          - /oauth2/\w*
+          - /login
+          - /login/\w*
+        strip_path: false
+        methods: [GET, POST, OPTIONS]

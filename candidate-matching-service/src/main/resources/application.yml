@@ -1,0 +1,93 @@
+spring:
+  application:
+    name: candidate-matching-service
+  
+  # Oracle Database Configuration
+  datasource:
+    url: jdbc:oracle:thin:@localhost:1521:XE
+    username: recruitment_user
+    password: recruitment_pass
+    driver-class-name: oracle.jdbc.OracleDriver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # JPA Configuration
+  jpa:
+    hibernate:
+      ddl-auto: validate # Use validate in production, update for development
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.OracleDialect
+        format_sql: true
+        show_sql: false
+        default_schema: RECRUITMENT_SCHEMA
+
+  # Spring Batch Configuration
+  batch:
+    job:
+      enabled: false # Disable auto-start, trigger via REST API
+    jdbc:
+      initialize-schema: always # Initialize batch metadata tables
+      table-prefix: BATCH_
+
+  # Kafka Configuration
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+      enable-idempotence: true
+
+# Kafka Topic Configuration
+kafka:
+  topic:
+    recommendation-created: recommendation.created
+
+# Resilience4j Configuration
+resilience4j:
+  retry:
+    configs:
+      default:
+        maxAttempts: 3
+        waitDuration: 1000
+        retryExceptions:
+          - java.sql.SQLException
+          - org.springframework.dao.DataAccessException
+    instances:
+      dbRetry:
+        baseConfig: default
+
+# Elasticsearch Configuration (Optional)
+spring:
+  elasticsearch:
+    uris: http://localhost:9200
+    connection-timeout: 5s
+    socket-timeout: 30s
+
+# Server Configuration
+server:
+  port: ${SERVER_PORT:8085}
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,batch
+  endpoint:
+    health:
+      show-details: always
+
+# Logging Configuration
+logging:
+  level:
+    com.recruit.matching: INFO
+    org.springframework.batch: INFO
+    org.hibernate: WARN
+

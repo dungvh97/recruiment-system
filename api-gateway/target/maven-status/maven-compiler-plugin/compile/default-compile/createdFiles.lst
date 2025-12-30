@@ -1,0 +1,3 @@
+com\recruit\apigateway\fallback\FallbackController.class
+com\recruit\apigateway\ApiGatewayApplication.class
+com\recruit\apigateway\config\SecurityConfig.class
